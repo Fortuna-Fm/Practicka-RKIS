@@ -1,3 +1,4 @@
 .idea
 Practicka
 db.sqlite3
+__pycache__/
