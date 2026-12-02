@@ -1,19 +1,18 @@
 from django.contrib import admin
 from .models import Author, Genre, Book, BookInstance
 
-#admin.site.register(Book)
-# admin.site.register(Author)
 admin.site.register(Genre)
-#admin.site.register(BookInstance)
 
 
-
+@admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
     list_display = ('last_name', 'first_name', 'date_of_birth', 'date_of_death')
     fields = ['first_name', 'last_name', ('date_of_birth', 'date_of_death')]
 
+
 class BooksInstanceInline(admin.TabularInline):
-        model = BookInstance
+    model = BookInstance
+
 
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
@@ -23,14 +22,7 @@ class BookAdmin(admin.ModelAdmin):
 
 @admin.register(BookInstance)
 class BookInstanceAdmin(admin.ModelAdmin):
-    list_filter = ('status', 'due_back')
-
-
-class AuthorAdmin(admin.ModelAdmin):
-    list_display = ('last_name', 'first_name', 'date_of_birth', 'date_of_death')
-
-class BookAdmin(admin.ModelAdmin):
-    list_display = ('title', 'author', 'display_genre')
+    list_display = ('book', 'status', 'due_back', 'id')
     list_filter = ('status', 'due_back')
 
     fieldsets = (
@@ -41,10 +33,5 @@ class BookAdmin(admin.ModelAdmin):
             'fields': ('status', 'due_back')
         }),
     )
-
-
-
-
-
 
 # Register your models here.
