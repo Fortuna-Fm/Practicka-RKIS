@@ -91,7 +91,7 @@ class BookInstance(models.Model):
 
     def __str__(self):
         """
-        String for representing the Model object
+        String for representing the Model object.
         """
         return '%s (%s)' % (self.id, self.book.title)
 
