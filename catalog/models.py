@@ -57,6 +57,9 @@ class Book(models.Model):
         """
         return reverse('book-detail', args=[str(self.id)])
 
+    class Meta:
+        ordering = ['title']
+
 
 class BookInstance(models.Model):
     """
@@ -91,7 +94,7 @@ class BookInstance(models.Model):
 
     def __str__(self):
         """
-        String for representing the Model object
+        String for representing the Model object.
         """
         return '%s (%s)' % (self.id, self.book.title)
 
@@ -116,3 +119,6 @@ class Author(models.Model):
         String for representing the Model object.
         """
         return '%s, %s' % (self.last_name, self.first_name)
+
+    class Meta:
+        ordering = ['last_name']
