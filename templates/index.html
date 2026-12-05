@@ -1,0 +1,4 @@
+{% extends 'base_generic.html' %}{% block content %}
+<h1>Библиотека</h1><p>Книг: {{ num_books }} · Экземпляров: {{ num_instances }} · Доступно: {{ num_instances_available }} · Авторов: {{ num_authors }}</p><p>Посещений этой страницы ранее: {{ num_visits }}</p>
+{% if perms.catalog.add_book %}<p><a href="{% url 'book_create' %}">Добавить книгу</a></p>{% endif %}{% if perms.catalog.add_author %}<p><a href="{% url 'author_create' %}">Добавить автора</a></p>{% endif %}
+{% endblock %}

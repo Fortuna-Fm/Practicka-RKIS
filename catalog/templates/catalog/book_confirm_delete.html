@@ -1,0 +1,1 @@
+{% extends 'base_generic.html' %}{% block content %}<h1>Удалить книгу?</h1><p>{{ book.title }}</p><p>Экземпляры сохранятся, но их связь с книгой будет удалена.</p><form method="post">{% csrf_token %}<button type="submit">Да, удалить</button></form>{% endblock %}

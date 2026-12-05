@@ -1,0 +1,1 @@
+{% extends 'base_generic.html' %}{% block content %}<h1>Авторы</h1>{% if perms.catalog.add_author %}<p><a href="{% url 'author_create' %}">Добавить автора</a></p>{% endif %}<ul>{% for author in author_list %}<li><a href="{{ author.get_absolute_url }}">{{ author }}</a></li>{% empty %}<li>Авторов пока нет.</li>{% endfor %}</ul>{% endblock %}

@@ -1,0 +1,1 @@
+{% extends 'base_generic.html' %}{% block content %}<h1>Удалить автора?</h1><p>{{ author }}</p><p>У книг этого автора поле автора станет пустым.</p><form method="post">{% csrf_token %}<button type="submit">Да, удалить</button></form>{% endblock %}

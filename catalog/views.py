@@ -2,7 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.shortcuts import render
 from django.views import generic
 
-from .models import Book, Author, BookInstance, Genre
+from .models import Book, Author, BookInstance
 
 
 def index(request):
@@ -39,12 +39,12 @@ class BookListView(generic.ListView):
     """Generic class-based view for a list of books."""
     model = Book
     template_name = 'book_list.html'
+    ordering = ['title', 'pk']
     paginate_by = 10
 
 
-class BookDetailView(PermissionRequiredMixin, generic.DetailView):
+class BookDetailView(generic.DetailView):
     """Generic class-based detail view for a book."""
-    permission_required = 'catalog.can_mark_returned'
     model = Book
     template_name = 'book_detail.html'
 
@@ -59,5 +59,86 @@ class LoanedBooksByUserListView(LoginRequiredMixin, generic.ListView):
             BookInstance.objects
             .filter(borrower=self.request.user)
             .filter(status__exact='o')
-            .order_by('due_back')
+            .order_by('due_back', 'pk')
         )
+
+# Часть 9: работа с формами.
+from datetime import timedelta
+from django.contrib.auth.decorators import permission_required
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from .forms import RenewBookForm
+
+
+class AuthorListView(generic.ListView):
+    model = Author
+    ordering = ['last_name', 'first_name', 'pk']
+    paginate_by = 10
+
+
+class AuthorDetailView(generic.DetailView):
+    model = Author
+
+
+class LoanedBooksListView(PermissionRequiredMixin, generic.ListView):
+    permission_required = 'catalog.can_mark_returned'
+    model = BookInstance
+    template_name = 'catalog/loaned_books_all.html'
+    paginate_by = 10
+
+    def get_queryset(self):
+        return BookInstance.objects.filter(status='o').select_related('book', 'borrower').order_by('due_back', 'pk')
+
+
+@permission_required('catalog.can_mark_returned', raise_exception=True)
+@require_http_methods(['GET', 'POST'])
+def renew_book_librarian(request, pk):
+    book_inst = get_object_or_404(BookInstance, pk=pk)
+    if request.method == 'POST':
+        form = RenewBookForm(request.POST)
+        if form.is_valid():
+            book_inst.due_back = form.cleaned_data['renewal_date']
+            book_inst.save(update_fields=['due_back'])
+            return redirect('all-borrowed')
+    else:
+        form = RenewBookForm(initial={'renewal_date': timezone.localdate() + timedelta(weeks=3)})
+    return render(request, 'catalog/book_renew_librarian.html', {'form': form, 'bookinst': book_inst})
+
+
+class AuthorCreate(PermissionRequiredMixin, CreateView):
+    permission_required = 'catalog.add_author'
+    model = Author
+    fields = ['first_name', 'last_name', 'date_of_birth', 'date_of_death']
+
+
+class AuthorUpdate(PermissionRequiredMixin, UpdateView):
+    permission_required = 'catalog.change_author'
+    model = Author
+    fields = ['first_name', 'last_name', 'date_of_birth', 'date_of_death']
+
+
+class AuthorDelete(PermissionRequiredMixin, DeleteView):
+    permission_required = 'catalog.delete_author'
+    model = Author
+    success_url = reverse_lazy('authors')
+
+
+class BookCreate(PermissionRequiredMixin, CreateView):
+    permission_required = 'catalog.add_book'
+    model = Book
+    fields = ['title', 'author', 'summary', 'isbn', 'genre']
+
+
+class BookUpdate(PermissionRequiredMixin, UpdateView):
+    permission_required = 'catalog.change_book'
+    model = Book
+    fields = ['title', 'author', 'summary', 'isbn', 'genre']
+
+
+class BookDelete(PermissionRequiredMixin, DeleteView):
+    permission_required = 'catalog.delete_book'
+    model = Book
+    success_url = reverse_lazy('books')
